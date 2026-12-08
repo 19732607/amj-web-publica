@@ -1,0 +1,74 @@
+# Vigilancia de la web amjmaintenance.es
+# Cada 30 minutos comprueba que la web carga, que el certificado es válido,
+# que el formulario y el sistema de reservas responden.
+# Si algo falla, lo repite a los 5 minutos; si vuelve a fallar, el proceso
+# termina en error y GitHub avisa por correo a la cuenta del repositorio
+# (amjfacility@gmail.com, «Failed workflows only»).
+# También evita que GitHub desactive esta vigilancia por inactividad (60 días).
+name: Vigilar la web
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      prueba_fallo:
+        description: "Forzar un fallo para comprobar que llega el aviso"
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: vigilar-web
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Mantener activa la vigilancia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/vigilar-web.yml/enable" || true
+
+      - name: Comprobar la web
+        env:
+          PRUEBA_FALLO: ${{ inputs.prueba_fallo }}
+        run: |
+          comprobar() {
+            fallos=""
+            for url in \
+              "https://amjmaintenance.es/|Reparaciones y mantenimiento" \
+              "https://www.amjmaintenance.es/|Reparaciones y mantenimiento" \
+              "https://amjmaintenance.es/eliminar-cuenta/|Eliminar cuenta" \
+              "https://amjmaintenance.es/privacidad-apps/|Política de privacidad"; do
+              u="${url%%|*}"; texto="${url#*|}"
+              cuerpo=$(curl -sSL --max-time 30 "$u") || { fallos="$fallos\n- $u no responde o el certificado no es válido"; continue; }
+              echo "$cuerpo" | grep -q "$texto" || fallos="$fallos\n- $u carga pero no muestra la web de AMJ"
+            done
+            # Sistema de reservas: debe responder a la web (una reserva inexistente da 404 con mensaje propio)
+            r=$(curl -s --max-time 30 -H "Origin: https://amjmaintenance.es" \
+              "https://biwjrbcfupmbpoxnrolt.supabase.co/functions/v1/amj-pagos/estado?id=00000000-0000-0000-0000-000000000000")
+            echo "$r" | grep -q "Reserva no encontrada" || fallos="$fallos\n- El sistema de reservas no responde a la web"
+            # Formulario de contacto (Formspree): basta con que exista
+            c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://formspree.io/f/xeaornek")
+            case "$c" in 404|410|5*|000) fallos="$fallos\n- El formulario de contacto no responde ($c)";; esac
+            if [ "$PRUEBA_FALLO" = "true" ]; then fallos="$fallos\n- PRUEBA: fallo forzado a mano para comprobar el aviso"; fi
+            [ -z "$fallos" ]
+          }
+          if comprobar; then echo "Web OK"; exit 0; fi
+          echo "Fallo en la primera comprobación, repito en 5 minutos:"; printf "$fallos\n"
+          sleep 300
+          if comprobar; then echo "Web OK en la segunda comprobación (fallo pasajero)"; exit 0; fi
+          {
+            echo "## ⚠️ La web amjmaintenance.es tiene un problema"
+            printf "$fallos\n"
+            echo ""
+            echo "Comprobado dos veces con 5 minutos de diferencia."
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf "LA WEB FALLA:$fallos\n"
+          exit 1
