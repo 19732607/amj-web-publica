@@ -1,0 +1,8 @@
+.audience-video{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.7fr);align-items:center;gap:clamp(2rem,6vw,6rem);background:#eef5fa;border-top:1px solid #d8e6ef}
+.audience-video-home{background:#fff}
+.audience-video-copy{max-width:650px}
+.audience-video-copy h2{margin:.65rem 0 1rem}
+.audience-video-copy p:not(.eyebrow){font-size:1.1rem;line-height:1.65;max-width:38rem}
+.audience-video-copy .button{display:inline-flex;margin-top:1rem}
+.audience-video video{display:block;width:100%;max-width:360px;max-height:560px;aspect-ratio:9/16;object-fit:contain;margin-inline:auto;border-radius:18px;background:#081827;box-shadow:0 24px 55px #12324d30}
+@media(max-width:760px){.audience-video{grid-template-columns:1fr;gap:1.5rem}.audience-video video{max-width:min(100%,340px);max-height:540px}}

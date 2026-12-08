@@ -1,0 +1,93 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contratar una reparación | AMJ Maintenance Services</title><meta name="description" content="Contrata una reparación multiservicios en Madrid, Valencia o Barcelona: 60 € + IVA la primera hora, técnico en la franja que elijas, pago seguro con tarjeta al terminar."><link rel="canonical" href="https://amjmaintenance.es/contratar.html"><link rel="icon" type="image/png" href="assets/amj-favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="legal.css"><meta name="robots" content="noindex"><style>
+.c-wrap{max-width:900px;margin:auto;padding:48px 24px 88px}
+.c-grid{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
+.c-card{border:1px solid #dce5ec;border-radius:14px;padding:22px;background:#fff}
+.c-card h2{color:#002b56;font-size:1.15rem;margin:0 0 14px}
+.c-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.c-field{display:flex;flex-direction:column;gap:5px;font-weight:700;color:#002b56;font-size:.9rem}
+.c-field.full{grid-column:1/-1}
+.c-field input,.c-field select,.c-field textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid #c7d3dd;border-radius:9px;color:#1b2a36}
+.c-field textarea{min-height:96px;resize:vertical}
+.c-price{font-size:2.2rem;font-weight:800;color:#002b56;margin:4px 0}
+.c-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f6;color:#415466;font-size:.95rem}
+.c-row:last-of-type{border-bottom:0}
+.c-note{background:#f5f8fb;border-left:4px solid #00b8d9;padding:12px 14px;margin:14px 0;color:#415466;font-size:.9rem}
+.c-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:#415466;font-size:.92rem}
+.c-check input{margin-top:3px}
+.c-btn{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#005ea8;color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.c-btn[disabled]{opacity:.55;cursor:wait}
+.c-error{display:none;background:#fff1f0;border:1px solid #f3b4ad;color:#8a1c12;padding:12px 14px;border-radius:9px;margin:14px 0}
+.c-help{color:#6a7c8c;font-size:.85rem;margin:6px 0 0}
+@media(max-width:760px){.c-grid{grid-template-columns:1fr}.c-fields{grid-template-columns:1fr}}
+</style></head><body>
+<header class="legal-header"><a href="index.html">← Volver a AMJ</a><h1>Contratar una reparación</h1><p>Multiservicios para particulares en Madrid, Valencia y Barcelona. Precio claro, técnico en tu franja, pago seguro al terminar.</p></header>
+<main class="c-wrap">
+<div id="cancelada" class="c-note" style="display:none">Has cancelado el pago. No se ha bloqueado ningún importe ni se ha creado ninguna reserva. Puedes volver a intentarlo cuando quieras.</div>
+<form id="f" class="c-grid" novalidate>
+<section class="c-card">
+<h2>1. Tu solicitud</h2>
+<div class="c-fields">
+<label class="c-field">Ciudad<select name="city" required><option>Madrid</option><option>Valencia</option><option>Barcelona</option></select></label>
+<label class="c-field">Fecha<input type="date" name="date" required></label>
+<label class="c-field">Franja de llegada<select name="slot" required></select></label>
+<label class="c-field">Teléfono<input name="phone" type="tel" inputmode="tel" placeholder="6xx xxx xxx" required></label>
+<label class="c-field full">Dirección exacta del servicio<input name="address" placeholder="Calle, número, portal, piso y puerta" required></label>
+<label class="c-field full">¿Qué ocurre?<textarea name="description" placeholder="Cuéntanos la avería con el máximo detalle: qué falla, desde cuándo, dónde está" required></textarea></label>
+<label class="c-field">Nombre y apellidos<input name="name" required></label>
+<label class="c-field">Correo electrónico<input name="email" type="email" required></label>
+</div>
+<h2 style="margin-top:22px">2. Datos para la factura</h2>
+<div class="c-fields">
+<label class="c-field">Nombre o razón social<input name="billing_name" required></label>
+<label class="c-field">NIF / CIF<input name="billing_tax_id" required></label>
+<label class="c-field full">Dirección de facturación<input name="billing_address" required></label>
+<label class="c-field">Código postal<input name="billing_postal" inputmode="numeric" required></label>
+<label class="c-field">Ciudad<input name="billing_city" required></label>
+</div>
+<p class="c-help">Si la dirección de facturación es la misma que la del servicio, cópiala tal cual.</p>
+</section>
+<aside class="c-card">
+<h2>Precio</h2>
+<div class="c-price">72,60 €</div>
+<div class="c-help">Primera hora, IVA incluido (60 € + IVA)</div>
+<div class="c-row"><span>Después, cada 15 min</span><span>18,15 €</span></div>
+<div class="c-row"><span>Materiales</span><span>Solo si los apruebas</span></div>
+<div class="c-row"><span>Desplazamiento</span><span>Incluido</span></div>
+<div class="c-note"><strong>Cómo se paga.</strong> Al confirmar, si tu banco lo autoriza, se bloquean temporalmente <strong>145,20 €</strong> (2 horas) en tu tarjeta. No es un cobro. Al terminar se cobra solo el tiempo real trabajado (mínimo 1 hora) y los materiales aprobados; el resto se libera automáticamente.</div>
+<label class="c-check"><input type="checkbox" name="accepted" required><span>Autorizo a Stripe a guardar mi tarjeta para los bloqueos y cobros de este servicio, incluidas las ampliaciones de tiempo y los materiales que apruebe. He leído y acepto las <a href="condiciones-contratacion.html" target="_blank" rel="noopener">condiciones de contratación</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+<label class="c-check"><input type="checkbox" name="early_start" required><span>Solicito que el servicio se preste en la fecha elegida, aunque sea antes de los 14 días de desistimiento, y entiendo que pagaré el trabajo realizado hasta ese momento si desisto.</span></label>
+<div id="err" class="c-error"></div>
+<button id="btn" class="c-btn" type="submit">Reservar y autorizar 145,20 €</button>
+<p class="c-help">Serás redirigido a Stripe, nuestra pasarela de pago. AMJ no ve ni guarda tu tarjeta.</p>
+</aside>
+</form>
+</main>
+<script>
+(function(){
+  var API="https://biwjrbcfupmbpoxnrolt.supabase.co/functions/v1/amj-pagos";
+  var f=document.getElementById("f"),btn=document.getElementById("btn"),err=document.getElementById("err");
+  if(location.search.indexOf("cancelada=1")>=0)document.getElementById("cancelada").style.display="block";
+  var slot=f.elements.slot;for(var h=8;h<=17;h++){var o=document.createElement("option");o.value=(h<10?"0":"")+h+":00";o.textContent=o.value+" – "+(h+1<10?"0":"")+(h+1)+":00";slot.appendChild(o);}
+  function pad(n){return (n<10?"0":"")+n}
+  var d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
+  var min=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  var mx=new Date();mx.setDate(mx.getDate()+5);var max=mx.getFullYear()+"-"+pad(mx.getMonth()+1)+"-"+pad(mx.getDate());
+  f.elements.date.min=min;f.elements.date.max=max;f.elements.date.value=min;
+  var p=new URLSearchParams(location.search);
+  function show(m){err.textContent=m;err.style.display="block";btn.disabled=false;btn.textContent="Reservar y autorizar 145,20 €";}
+  f.addEventListener("submit",function(e){
+    e.preventDefault();err.style.display="none";
+    if(!f.checkValidity()){f.reportValidity();return;}
+    btn.disabled=true;btn.textContent="Preparando el pago seguro…";
+    var b={};["city","date","slot","phone","address","description","name","email","billing_name","billing_tax_id","billing_address","billing_postal","billing_city"].forEach(function(k){b[k]=f.elements[k].value.trim();});
+    b.accepted=f.elements.accepted.checked;b.early_start=f.elements.early_start.checked;
+    b.utm_source=p.get("utm_source")||undefined;b.utm_campaign=p.get("utm_campaign")||undefined;
+    fetch(API+"/reserva",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(x){if(x.ok&&x.j.url){location.href=x.j.url;}else{show(x.j.error==="SERVICE_UNAVAILABLE"?"Ahora mismo no podemos tramitar la reserva. Inténtalo en unos minutos o llámanos al 656 458 826.":(x.j.error||"No se pudo crear la reserva."));}})
+      .catch(function(){show("No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.");});
+  });
+})();
+</script>
+</body></html>
+

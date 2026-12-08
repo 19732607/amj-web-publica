@@ -1,0 +1,99 @@
+.topbar {
+  height: 88px;
+}
+
+.brand {
+  position: relative;
+  padding-right: 22px;
+}
+
+.brand::after {
+  content: "";
+  width: 2px;
+  height: 42px;
+  position: absolute;
+  right: 0;
+  background: linear-gradient(#00b8d9, #005ea8);
+}
+
+.brand img {
+  width: 250px;
+  height: 64px;
+  object-fit: contain;
+}
+
+footer {
+  align-items: center;
+}
+
+.form-consent a,
+.footer-links a {
+  color: #005ea8;
+  text-underline-offset: 3px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 18px;
+}
+
+.footer-links a {
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.footer-brand img {
+  width: 185px;
+  height: 54px;
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .topbar { height: 76px; }
+  .brand { padding-right: 0; }
+  .brand::after { display: none; }
+  .brand img { width: 220px; height: 56px; }
+  footer { align-items: flex-start; }
+  .footer-links { flex-wrap: wrap; }
+}
+
+@media (max-width: 570px) {
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand img { width: min(52vw, 190px); height: 50px; }
+  .hero { padding-left: 20px; padding-right: 20px; }
+  .hero h1 { font-size: clamp(2.25rem, 11vw, 2.75rem); overflow-wrap: anywhere; }
+  .hero .actions { width: 100%; }
+  .hero .actions .button { width: 100%; }
+  .promise { padding: 24px; }
+  .contact-card { width: 100%; }
+  .contact-actions .button { width: 100%; }
+  footer { width: 100%; }
+}
+
+.contact-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.contact-actions .button {
+  margin-top: 0;
+}
+
+.button-whatsapp {
+  background: #087e67;
+  color: #fff;
+}
+
+.button-whatsapp:hover {
+  background: #0a9378;
+}
