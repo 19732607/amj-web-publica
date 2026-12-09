@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contratar una reparación | AMJ Maintenance Services</title><meta name="description" content="Contrata una reparación multiservicios en Madrid, Valencia o Barcelona: 60 € + IVA la primera hora, técnico en la franja que elijas, pago seguro con tarjeta al terminar."><link rel="canonical" href="https://amjmaintenance.es/contratar.html"><link rel="icon" type="image/png" href="assets/amj-favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="legal.css"><meta name="robots" content="noindex"><style>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contratar una reparación | AMJ Maintenance Services</title><meta name="description" content="Contrata una reparación multiservicios en Madrid, Valencia o Barcelona: 60 € + IVA la primera hora, visita coordinada contigo, pago seguro con tarjeta al terminar."><link rel="canonical" href="https://amjmaintenance.es/contratar.html"><link rel="icon" type="image/png" href="assets/amj-favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="legal.css"><meta name="robots" content="noindex"><style>
 .c-wrap{max-width:900px;margin:auto;padding:48px 24px 88px}
 .c-grid{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
 .c-card{border:1px solid #dce5ec;border-radius:14px;padding:22px;background:#fff}
@@ -20,7 +20,7 @@
 .c-help{color:#6a7c8c;font-size:.85rem;margin:6px 0 0}
 @media(max-width:760px){.c-grid{grid-template-columns:1fr}.c-fields{grid-template-columns:1fr}}
 </style></head><body>
-<header class="legal-header"><a href="index.html">← Volver a AMJ</a><h1>Contratar una reparación</h1><p>Multiservicios para particulares en Madrid, Valencia y Barcelona. Precio claro, técnico en tu franja, pago seguro al terminar.</p></header>
+<header class="legal-header"><a href="index.html">← Volver a AMJ</a><h1>Contratar una reparación</h1><p>Multiservicios para particulares en Madrid, Valencia y Barcelona. Precio claro, visita coordinada contigo, pago seguro al terminar.</p></header>
 <main class="c-wrap">
 <div id="cancelada" class="c-note" style="display:none">Has cancelado el pago. No se ha bloqueado ningún importe ni se ha creado ninguna reserva. Puedes volver a intentarlo cuando quieras.</div>
 <form id="f" class="c-grid" novalidate>
@@ -29,7 +29,7 @@
 <div class="c-fields">
 <label class="c-field">Ciudad<select name="city" required><option>Madrid</option><option>Valencia</option><option>Barcelona</option></select></label>
 <label class="c-field">Fecha<input type="date" name="date" required></label>
-<label class="c-field">Franja de llegada<select name="slot" required></select></label>
+<label class="c-field">Hora preferida (orientativa)<select name="slot" required></select><small style="display:block;font-weight:400;font-size:12px;color:#5b6b7f;margin-top:4px">AMJ coordinará contigo la hora de la visita.</small></label>
 <label class="c-field">Teléfono<input name="phone" type="tel" inputmode="tel" placeholder="6xx xxx xxx" required></label>
 <label class="c-field full">Dirección exacta del servicio<input name="address" placeholder="Calle, número, portal, piso y puerta" required></label>
 <label class="c-field full">¿Qué ocurre?<textarea name="description" placeholder="Cuéntanos la avería con el máximo detalle: qué falla, desde cuándo, dónde está" required></textarea></label>
@@ -67,7 +67,7 @@
   var API="https://biwjrbcfupmbpoxnrolt.supabase.co/functions/v1/amj-pagos";
   var f=document.getElementById("f"),btn=document.getElementById("btn"),err=document.getElementById("err");
   if(location.search.indexOf("cancelada=1")>=0)document.getElementById("cancelada").style.display="block";
-  var slot=f.elements.slot;for(var h=8;h<=17;h++){var o=document.createElement("option");o.value=(h<10?"0":"")+h+":00";o.textContent=o.value+" – "+(h+1<10?"0":"")+(h+1)+":00";slot.appendChild(o);}
+  var slot=f.elements.slot;for(var h=8;h<=17;h++){var o=document.createElement("option");o.value=(h<10?"0":"")+h+":00";o.textContent=o.value;slot.appendChild(o);}
   function pad(n){return (n<10?"0":"")+n}
   var d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
   var min=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());

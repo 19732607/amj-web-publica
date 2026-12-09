@@ -34,7 +34,7 @@
     else if(d.estado==="cancelada"){h+='<p class="r-big">Reserva cancelada</p><p>El bloqueo de tu tarjeta queda liberado; tu banco puede tardar unos días en reflejarlo.</p>';}
     else{
       h+='<p class="r-big">'+(d.orden?esc(d.orden.referencia):"Reserva confirmada")+'</p>';
-      h+='<div class="r-row"><span>Fecha</span><span>'+esc(fecha(d.fecha))+', franja '+esc(d.franja)+'</span></div>';
+      h+='<div class="r-row"><span>Fecha</span><span>'+esc(fecha(d.fecha))+', hora orientativa '+esc(d.franja)+'</span></div>';
       h+='<div class="r-row"><span>Ciudad</span><span>'+esc(d.ciudad)+'</span></div>';
       if(d.estado==="retenida")h+='<div class="r-note">Hemos bloqueado temporalmente <strong>'+esc(d.bloqueo)+'</strong> en tu tarjeta (no es un cobro). Te hemos enviado un correo con los detalles. Al terminar se cobra solo el tiempo real (mínimo '+esc(d.minimo)+') y los materiales aprobados; el resto se libera.</div>';
       if(d.estado==="pagada")h+='<div class="r-note">Servicio terminado y cobrado. Cualquier parte del bloqueo no utilizada queda liberada.</div>';
