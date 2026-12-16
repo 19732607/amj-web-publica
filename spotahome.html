@@ -52,7 +52,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,4vw,47px);letter-spacing:-1.6px;line
 <p id="error" class="error" role="alert"></p>
 <p id="notice" data-k="notice"></p>
 </form></section>
-<section class="box" id="success" hidden tabindex="-1"><h2 data-k="receipt"></h2><output id="ref"></output><p id="stamp"></p><output id="ot"></output><p id="stage"></p><button class="btn" id="hold" data-k="authorize"></button><p id="failed" class="error" role="alert"></p><button class="btn light" type="button" id="print" data-k="print"></button></section>
+<section class="box" id="success" hidden tabindex="-1"><h2 data-k="receipt"></h2><output id="ref"></output><p id="stamp"></p><output id="ot"></output><p id="stage"></p><section id="quote" hidden aria-live="polite"><h3 id="qtitle"></h3><p id="qsum"></p><p id="qstate"></p><button type="button" class="btn" id="qaccept" hidden></button></section><button class="btn" id="hold" data-k="authorize"></button><p id="failed" class="error" role="alert"></p><button class="btn light" type="button" id="print" data-k="print"></button></section>
 </div></div>
 <div id="share"><span data-k="link"></span> <a id="link" data-k="reopen"></a></div></div><button id="new" data-k="new" hidden></button><footer class="row"><b>AMJ Maintenance</b><span>spotahome@amjmaintenance.es</span></footer>
 </main><script>
@@ -90,6 +90,19 @@ function pintar(){
   $('ot').textContent=state.orden||'';if(state.orden)$('stamp').textContent+= ' · Stripe TEST · '+fmt(state.autorizada);
   $('stage').textContent=state.orden?t.done:t.next;
   $('hold').hidden=!!state.orden;
+  const f=state.finance;
+  $('quote').hidden=!f;
+  if(f){
+   const tr=(es,en,pt)=>l==='en'?en:l==='pt'?pt:es;
+   const money=n=>(n/100).toLocaleString(l==='en'?'en-IE':l,{style:'currency',currency:'EUR'});
+   $('qtitle').textContent=(f.fase<4?tr('Presupuesto de prueba','Test estimate','Orçamento de teste'):tr('Proforma sin validez fiscal','Test pro forma only','Proforma sem validade fiscal'))+' · '+f.numero;
+   $('qsum').textContent=f.minutos+' min · '+money(f.base)+' + '+money(f.total-f.base)+tr(' de IVA',' VAT',' de IVA')+' · Total '+money(f.total);
+   $('qstate').textContent=f.fase===1?tr('Sin materiales. La aceptación es ficticia y no genera ningún cargo.','No materials. Test acceptance only. No real charge.','Sem materiais. Aceitação fictícia, sem cobrança.'):f.fase<5?tr('Aceptado en pruebas. Sin cargo real.','Test accepted. No real charge.','Aceite em teste. Sem cobrança real.'):tr('Cobro simulado y conciliado. Sin cargo real.','Test payment reconciled. No real charge.','Pagamento de teste conciliado. Sem cobrança real.');
+   if(f.devuelto)$('qstate').textContent+=tr(' Devuelto en pruebas ',' Test refund ',' Devolução de teste ')+money(f.devuelto);
+   if(f.fase===5)$('stage').textContent=tr('Prueba finalizada. No habrá desplazamiento.','Test complete. No visit will take place.','Teste concluído. Não haverá deslocação.');
+   $('qaccept').hidden=f.fase!==1;
+   $('qaccept').textContent=tr('Aceptar presupuesto de prueba','Accept test estimate','Aceitar orçamento de teste')+' · '+money(f.total);
+  }
  }
 }
 let state=null,key='',busy=false;
@@ -119,6 +132,13 @@ $('approval').onsubmit=ev=>{
  ev.preventDefault();if(!state||!$('approval').reportValidity())return;
  const acepta={titular:$('owner').checked,tarifas:$('rates').checked,cancelacion:$('cancel').checked};
  act('send','error',async()=>{state=await request('aceptar',{clave:key,version:'AMJ-SP-20261216-01',acepta})});
+};
+$('qaccept').onclick=async()=>{
+ const f=state?.finance;
+ if(!f||f.fase!==1||busy)return;
+ $('qaccept').disabled=true;
+ try{await act('hold','failed',async()=>{state=await request('aceptar',{clave:key,version:f.numero+'-'+f.total,acepta:{presupuesto:true}})})}
+ finally{$('qaccept').disabled=false}
 };
 $('hold').onclick=()=>act('hold','failed',async()=>{state=await request('autorizar',{clave:key,autoriza:true})});
 $('lang').onchange=pintar;$('duration').onchange=calcular;$('print').onclick=()=>window.print();
