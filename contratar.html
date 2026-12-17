@@ -55,6 +55,7 @@
 <div class="c-row"><span>Desplazamiento</span><span>Incluido</span></div>
 <div class="c-row"><span>Cancelación</span><span>Gratis hasta 24 h antes</span></div>
 <div class="c-note"><strong>Cómo se paga.</strong> Al confirmar, si tu banco lo autoriza, se bloquean temporalmente <strong>145,20 €</strong> (2 horas) en tu tarjeta. No es un cobro. Al terminar se cobra solo el tiempo real trabajado (mínimo 1 hora) y los materiales aprobados; el resto se libera automáticamente.</div>
+<div id="sp-cond" class="c-note" style="display:none"><strong>Condiciones del programa de propietarios de Spotahome.</strong> Visita de diagnóstico (desplazamiento y hasta 30 min incluidos): <strong>66,55 €</strong> IVA incluido. Si se convierte en reparación, se cobra la mano de obra desde la llegada del técnico (primera hora 72,60 €; después 18,15 € cada 15 min), sin sumar ambos conceptos. Materiales y trabajos especializados, solo con tu autorización previa. Si el trabajo pasa de 90 minutos te avisaremos por correo y haremos una segunda preautorización de 145,20 € (hasta 290,40 € retenidos a la vez); al cerrar se cobra una sola vez y se libera el resto. Cancelación gratuita con 24 h o más de antelación; con menos, o si el técnico no puede acceder a la hora acordada, se cobra la visita de diagnóstico (66,55 €). Contratas directamente con AMJ: Spotahome no interviene en el cobro. Al marcar la casilla siguiente aceptas también estas condiciones.</div>
 <label class="c-check"><input type="checkbox" name="accepted" required><span>Autorizo a Stripe a guardar mi tarjeta para los bloqueos y cobros de este servicio, incluidas las ampliaciones de tiempo y los materiales que apruebe. He leído y acepto las <a href="condiciones-contratacion.html" target="_blank" rel="noopener">condiciones de contratación</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
 <label class="c-check"><input type="checkbox" name="early_start" required><span>Solicito que el servicio se preste en la fecha elegida, aunque sea antes de los 14 días de desistimiento, y entiendo que pagaré el trabajo realizado hasta ese momento si desisto.</span></label>
 <div id="err" class="c-error"></div>
@@ -79,6 +80,7 @@
   var sp=(location.hash.match(/^#sp=([0-9a-f]{64})$/)||[])[1]||"";
   try{if(sp){sessionStorage.setItem("amj_sp",sp);history.replaceState(null,"",location.pathname+location.search);}
       else if(p.get("cancelada")==="1"){sp=sessionStorage.getItem("amj_sp")||"";}}catch(_){}
+  if(sp)document.getElementById("sp-cond").style.display="block";
   function show(m){err.textContent=m;err.style.display="block";btn.disabled=false;btn.textContent="Reservar y autorizar 145,20 €";}
   f.addEventListener("submit",function(e){
     e.preventDefault();err.style.display="none";
