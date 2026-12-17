@@ -75,6 +75,10 @@
   var mx=new Date();mx.setDate(mx.getDate()+5);var max=mx.getFullYear()+"-"+pad(mx.getMonth()+1)+"-"+pad(mx.getDate());
   f.elements.date.min=min;f.elements.date.max=max;f.elements.date.value=min;
   var p=new URLSearchParams(location.search);
+  // Enlace de contratación Spotahome emitido por AMJ (#sp=). Se guarda en la pestaña para no perderlo si se cancela el pago y se borra de la barra de direcciones.
+  var sp=(location.hash.match(/^#sp=([0-9a-f]{64})$/)||[])[1]||"";
+  try{if(sp){sessionStorage.setItem("amj_sp",sp);history.replaceState(null,"",location.pathname+location.search);}
+      else if(p.get("cancelada")==="1"){sp=sessionStorage.getItem("amj_sp")||"";}}catch(_){}
   function show(m){err.textContent=m;err.style.display="block";btn.disabled=false;btn.textContent="Reservar y autorizar 145,20 €";}
   f.addEventListener("submit",function(e){
     e.preventDefault();err.style.display="none";
@@ -82,7 +86,8 @@
     btn.disabled=true;btn.textContent="Preparando el pago seguro…";
     var b={};["city","date","slot","phone","address","description","name","email","billing_name","billing_tax_id","billing_address","billing_postal","billing_city"].forEach(function(k){b[k]=f.elements[k].value.trim();});
     b.accepted=f.elements.accepted.checked;b.early_start=f.elements.early_start.checked;
-    b.utm_source=p.get("utm_source")||undefined;b.utm_campaign=p.get("utm_campaign")||undefined;
+    if(sp){b.sp_token=sp;b.utm_source="spotahome";}
+    else{b.utm_source=p.get("utm_source")||undefined;b.utm_campaign=p.get("utm_campaign")||undefined;}
     fetch(API+"/reserva",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
       .then(function(x){if(x.ok&&x.j.url){location.href=x.j.url;}else{show(x.j.error==="SERVICE_UNAVAILABLE"?"Ahora mismo no podemos tramitar la reserva. Inténtalo en unos minutos o llámanos al 656 458 826.":(x.j.error||"No se pudo crear la reserva."));}})
