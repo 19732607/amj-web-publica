@@ -20,29 +20,30 @@
   var API="https://biwjrbcfupmbpoxnrolt.supabase.co/functions/v1/amj-pagos";
   var id=new URLSearchParams(location.search).get("id")||"";
   var out=document.getElementById("out"),sub=document.getElementById("sub");
-  var T={iniciada:"Pago pendiente de confirmar",retenida:"Confirmada · garantía bloqueada",liquidando:"Servicio terminado · cobrando",pagada:"Servicio terminado y pagado",atencion:"Pendiente de tu autorización",cancelada:"Cancelada · garantía liberada",expirada:"No se completó el pago"};
+  var T={iniciada:"Garantía pendiente de confirmar",retenida:"Confirmada · garantía bloqueada",liquidando:"Servicio terminado · cobrando",pagada:"Servicio terminado y pagado",atencion:"Pendiente de tu autorización",cancelada:"Cancelada · garantía liberada",expirada:"No se completó la autorización"};
   var C={base:"Garantía (bloqueo temporal)",ampliacion:"Ampliación de tiempo (bloqueo)",materiales:"Materiales aprobados (bloqueo)",resto:"Importe pendiente"};
   var E={autorizado:"bloqueado, sin cobrar",capturado:"cobrado",pagado:"cobrado",cancelado:"liberado",pendiente_cliente:"pendiente de tu autorización",creado:"en proceso",fallido:"rechazado por el banco"};
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function concepto(c){if(c.estado==="capturado"||c.estado==="pagado"){return c.concepto==="base"?"Cobro del servicio (sobre garantía inicial)":c.concepto==="ampliacion"?"Cobro de ampliación":c.concepto==="materiales"?"Cobro de materiales autorizados":"Cobro restante";}return C[c.concepto]||c.concepto;}
   function fecha(f){try{return new Date(f+"T12:00:00Z").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});}catch(e){return f;}}
   var intentos=0;
   function pinta(d){
     sub.textContent=T[d.estado]||d.estado;
     var h='<div class="r-card">';
-    if(d.estado==="iniciada"){h+='<p class="r-big">Confirmando el pago…</p><p class="r-help">Si acabas de pagar, esta página se actualizará sola en unos segundos.</p>';}
-    else if(d.estado==="expirada"){h+='<p class="r-big">El pago no se completó</p><p>No se ha bloqueado ningún importe. Puedes <a href="contratar.html">volver a contratar</a> cuando quieras.</p>';}
-    else if(d.estado==="cancelada"){h+='<p class="r-big">Reserva cancelada</p><p>El bloqueo de tu tarjeta queda liberado; tu banco puede tardar unos días en reflejarlo.</p>';}
+    if(d.estado==="iniciada"){h+='<p class="r-big">Confirmando la garantía…</p><p class="r-help">Si acabas de autorizar la garantía, esta página se actualizará sola en unos segundos.</p>';}
+    else if(d.estado==="expirada"){h+='<p class="r-big">La autorización no se completó</p><p>No se ha bloqueado ningún importe. Puedes <a href="contratar.html">volver a contratar</a> cuando quieras.</p>';}
+    else if(d.estado==="cancelada"){h+='<p class="r-big">Reserva cancelada</p><p>Consulta los importes registrados abajo. La parte de la garantía no capturada se libera; el banco de la tarjeta puede tardar unos días en reflejarlo.</p>';}
     else{
       h+='<p class="r-big">'+(d.orden?esc(d.orden.referencia):"Reserva confirmada")+'</p>';
       h+='<div class="r-row"><span>Fecha</span><span>'+esc(fecha(d.fecha))+', hora orientativa '+esc(d.franja)+'</span></div>';
       h+='<div class="r-row"><span>Ciudad</span><span>'+esc(d.ciudad)+'</span></div>';
-      if(d.estado==="retenida")h+='<div class="r-note">Hemos bloqueado temporalmente <strong>'+esc(d.bloqueo)+'</strong> en tu tarjeta (no es un cobro). Te hemos enviado un correo con los detalles. Al terminar se cobra solo el tiempo real (mínimo '+esc(d.minimo)+') y los materiales aprobados; el resto se libera.</div>';
+      if(d.estado==="retenida")h+='<div class="r-note">Hemos bloqueado temporalmente <strong>'+esc(d.bloqueo)+'</strong> en tu tarjeta (no es un cobro). Consulta las condiciones aceptadas: al finalizar se aplica la tarifa correspondiente al resultado del servicio y los materiales autorizados. El resto de la garantía se libera.</div>';
       if(d.estado==="pagada")h+='<div class="r-note">Servicio terminado y cobrado. Cualquier parte del bloqueo no utilizada queda liberada.</div>';
     }
     if(d.aviso)h+='<div class="r-warn">'+esc(d.aviso)+'</div>';
     if(d.pago_pendiente)h+='<p><a class="r-btn" href="'+esc(d.pago_pendiente.url)+'">Autorizar '+esc(d.pago_pendiente.importe)+' ahora</a></p><p class="r-help">Enlace seguro de Stripe. Hasta que lo autorices, el técnico no continuará con esa parte.</p>';
     h+='</div>';
-    if(d.cobros&&d.cobros.length){h+='<div class="r-card"><h2>Importes</h2>';d.cobros.forEach(function(c){h+='<div class="r-row"><span>'+esc(C[c.concepto]||c.concepto)+'</span><span>'+esc(c.importe)+' · '+esc(E[c.estado]||c.estado)+'</span></div>';});h+='</div>';}
+    if(d.cobros&&d.cobros.length){h+='<div class="r-card"><h2>Importes</h2>';if(d.bloqueo)h+='<div class="r-row"><span>Garantía inicial pactada</span><span>'+esc(d.bloqueo)+'</span></div>';d.cobros.forEach(function(c){h+='<div class="r-row"><span>'+esc(concepto(c))+'</span><span>'+esc(c.importe)+' · '+esc(E[c.estado]||c.estado)+'</span></div>';});if(d.cobrado_cents!=null)h+='<div class="r-row"><strong>Total cobrado</strong><strong>'+esc(d.cobrado)+'</strong></div>';if(Number(d.devuelto_cents)>0)h+='<div class="r-row"><span>Importe devuelto</span><span>'+esc(d.devuelto)+'</span></div><div class="r-row"><strong>Total neto</strong><strong>'+esc(d.neto)+'</strong></div>';h+='</div>';}
     if(d.factura)h+='<div class="r-card"><h2>Factura</h2><p>'+esc(d.factura.numero)+' · <a href="'+esc(d.factura.pdf)+'" target="_blank" rel="noopener">Descargar PDF</a></p></div>';
     out.innerHTML=h;
     if(d.estado==="iniciada"&&intentos<12){intentos++;setTimeout(carga,5000);}
