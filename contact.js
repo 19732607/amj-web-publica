@@ -34,6 +34,18 @@
     link.addEventListener('click', () => track('ProposalCtaClicked'));
   });
 
+  // Las solicitudes entran en el servidor de AMJ. Un reintento del mismo envío lleva la misma referencia y no se guarda dos veces.
+  const sendToAmj = async (form, data) => {
+    try {
+      form.dataset.envio = form.dataset.envio || crypto.randomUUID();
+      const body = {...Object.fromEntries([...data].filter(([, value]) => typeof value === 'string')), envio_id: form.dataset.envio};
+      const response = await fetch('https://biwjrbcfupmbpoxnrolt.supabase.co/functions/v1/amj-contacto-web', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(12000)});
+      return response.ok && (await response.json()).ok === true;
+    } catch {
+      return false;
+    }
+  };
+
   document.querySelectorAll('.contact-form').forEach((form) => {
     const campaignFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
     const query = new URLSearchParams(window.location.search);
@@ -85,8 +97,12 @@
             if (typeof saved[field] === 'string' && saved[field].length <= 120) data.set(field, saved[field]);
           }
         } catch { /* A disabled browser store must not block a request. */ }
-        const response = await fetch(form.action, {method: 'POST', body: data, headers: {Accept: 'application/json'}});
-        if (!response.ok) throw new Error('Submission failed');
+        if (!(await sendToAmj(form, data))) {
+          // Reserva: si el servidor de AMJ no lo guarda, la solicitud sale por el canal anterior y no se pierde.
+          const response = await fetch(form.action, {method: 'POST', body: data, headers: {Accept: 'application/json'}});
+          if (!response.ok) throw new Error('Submission failed');
+        }
+        delete form.dataset.envio;
         const optedIn = measurementConsent?.checked;
         form.reset();
         if (measurementConsent) measurementConsent.checked = optedIn;
