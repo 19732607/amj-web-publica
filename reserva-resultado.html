@@ -31,7 +31,7 @@
     sub.textContent=T[d.estado]||d.estado;
     var h='<div class="r-card">';
     if(d.estado==="iniciada"){h+='<p class="r-big">Confirmando la garantía…</p><p class="r-help">Si acabas de autorizar la garantía, esta página se actualizará sola en unos segundos.</p>';}
-    else if(d.estado==="expirada"){h+='<p class="r-big">La autorización no se completó</p><p>No se ha bloqueado ningún importe. Puedes <a href="contratar.html">volver a contratar</a> cuando quieras.</p>';}
+    else if(d.estado==="expirada"){h+='<p class="r-big">La autorización no se completó</p><p>No se ha bloqueado ningún importe. Puedes volver a abrir el enlace que te enviamos por correo.</p>';}
     else if(d.estado==="cancelada"){h+='<p class="r-big">Reserva cancelada</p><p>Consulta los importes registrados abajo. La parte de la garantía no capturada se libera; el banco de la tarjeta puede tardar unos días en reflejarlo.</p>';}
     else{
       h+='<p class="r-big">'+(d.orden?esc(d.orden.referencia):"Reserva confirmada")+'</p>';

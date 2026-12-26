@@ -1,0 +1,60 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Material para tu reparación | AMJ</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/png" href="assets/amj-favicon.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1b2a36;font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{max-width:520px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.logo{padding:18px 24px}.logo img{display:block;width:156px;height:auto}
+.cab{background:linear-gradient(125deg,#001d3a,#00467f);color:#fff;padding:26px 24px}.cab h1{margin:0;font-size:1.7rem;line-height:1.18}.cab p{margin:8px 0 0;color:#d6e4ee}.cab h1:focus{outline:0}
+.cu{padding:24px;display:flex;flex-direction:column;gap:20px}.cu p{margin:0;color:#415466}.cu .peq{font-size:.875rem;color:#566878}
+.caja{border:1px solid #dce5ec;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}.fila{display:flex;justify-content:space-between;gap:16px;color:#415466}.fila span:last-child{white-space:nowrap}.fila span:first-child{overflow-wrap:anywhere}.fila.p span:first-child{font-weight:700;color:#002b56}
+.total{border-top:1px solid #dce5ec;padding-top:12px;align-items:baseline;color:#002b56;font-weight:800}.total span:last-child{font-size:1.9rem;line-height:1.1}
+.bot{display:flex;flex-direction:column;gap:12px}button,.enl{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:700;min-height:52px;padding:13px;border-radius:10px;border:1px solid #9fb3c4;background:#fff;color:#002b56;cursor:pointer}.pri{background:#005ea8;border-color:#005ea8;color:#fff;font-weight:800;font-size:1.06rem}button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,.enl:focus-visible{outline:3px solid #00b8d9;outline-offset:2px}
+.err{background:#fff1f0;border:1px solid #f3b4ad;color:#8a1c12!important;padding:12px 14px;border-radius:9px}
+.pie{margin-top:auto;border-top:1px solid #dce5ec;padding:16px 24px;font-size:.875rem;color:#566878}
+</style></head><body><main class="m"><div class="logo"><img src="assets/amj-brand-horizontal.png" width="1200" height="383" alt="A.M.J. Asset Maintenance. Just in Time."></div><div id="v" aria-live="polite"></div><div class="pie" id="ref">AMJ Maintenance Services</div></main>
+<noscript><p style="padding:24px">Esta página necesita JavaScript. Responde a nuestro correo y te ayudamos.</p></noscript>
+<script>
+(function(){
+  var API="https://biwjrbcfupmbpoxnrolt.supabase.co/functions/v1/amj-pagos/material",v=document.getElementById("v"),espera=0,d=null;
+  // El enlace viaja detrás de # (no llega a ningún registro web) y se quita de la barra. Se guarda en la pestaña por si vuelve del banco.
+  var t=(location.hash.match(/^#m=([0-9a-f]{64})$/)||[])[1]||"";
+  try{if(t){sessionStorage.setItem("amj_material",t);history.replaceState(null,"",location.pathname);}else t=sessionStorage.getItem("amj_material")||"";}catch(_){}
+  function e(n,c,x){var y=document.createElement(n);if(c)y.className=c;if(x!=null)y.textContent=x;return y;}
+  function eur(c){return (c/100).toFixed(2).replace(".",",")+" €";}
+  function pinta(titulo,sub,partes){
+    v.replaceChildren();var c=e("div","cab"),h=e("h1","",titulo);h.tabIndex=-1;c.appendChild(h);if(sub)c.appendChild(e("p","",sub));v.appendChild(c);
+    var b=e("div","cu");partes.forEach(function(x){if(x)b.appendChild(typeof x==="string"?e("p","",x):x);});v.appendChild(b);if(d&&d.referencia)document.getElementById("ref").textContent="Referencia "+d.referencia;h.focus({preventScroll:true});
+  }
+  function fila(a,b,c){var f=e("div","fila"+(c?" "+c:""));f.appendChild(e("span","",a));f.appendChild(e("span","",b));return f;}
+  function boton(x,f,p){var b=e("button",p?"pri":"",x);b.type="button";b.onclick=f;return b;}
+  function botones(){var b=e("div","bot");[].forEach.call(arguments,function(x){b.appendChild(x);});return b;}
+  function nombres(){return (d.piezas||[]).map(function(p){return (p.cantidad===1?"":String(p.cantidad).replace(".",",")+" × ")+p.nombre;});}
+  function ver(aviso){
+    var uno=(d.piezas||[]).length===1,caja=e("div","caja"),n=nombres(),tec=d.tecnico||"El técnico";
+    (d.piezas||[]).forEach(function(p,i){caja.appendChild(fila(n[i],eur(p.base_cents),"p"));});
+    caja.appendChild(fila("IVA (21 %)",eur(d.total_cents-d.base_cents)));caja.appendChild(fila("Total",eur(d.total_cents),"total"));
+    pinta(uno?"Hace falta este material para terminar":"Hacen falta estos materiales para terminar",(d.cliente?d.cliente+", ":"")+(d.cliente&&!d.tecnico?"el técnico":tec)+" está en tu piso y espera tu respuesta.",[aviso?e("p","err",aviso):null,caja,
+      "Al aprobarlo, reservamos "+eur(d.total_cents)+" en la tarjeta con la que contrataste. Se cobra al terminar el trabajo y nunca pagarás más por "+(uno?"este material.":"estos materiales."),
+      botones(boton("Aprobar "+eur(d.total_cents),function(){pedir("aceptar",this,"Reservando el importe…");},true),boton("No aprobar",confirmar)),
+      e("p","peq","No compramos nada sin tu aprobación. Si tienes dudas, responde al correo que te hemos enviado.")]);
+  }
+  function confirmar(){pinta((d.piezas||[]).length===1?"¿Seguimos sin este material?":"¿Seguimos sin estos materiales?",nombres().join(", ")+", "+eur(d.total_cents),["No lo compraremos y no se te cobrará. Es posible que la reparación no pueda terminarse hoy. Pagarás solo el tiempo de trabajo.",botones(boton("Sí, no lo apruebo",function(){pedir("rechazar",this,"Enviando…");},true),boton("Volver",function(){ver();}))]);}
+  function estado(){
+    if(d.estado==="pendiente")return ver();
+    if(d.estado==="aprobado"){var c=e("div","caja");c.appendChild(e("strong","",nombres().join(", ")));c.appendChild(e("span","",eur(d.total_cents)+" reservados en tu tarjeta, IVA incluido"));return pinta("Material aprobado","Gracias"+(d.cliente?", "+d.cliente:"")+". "+(d.tecnico||"El técnico")+" ya puede seguir con el trabajo.",[c,"Se cobrará al terminar, en la misma factura que el tiempo de trabajo. Te enviaremos un correo con esta confirmación.",e("p","peq","Ya puedes cerrar esta página.")]);}
+    if(d.estado==="rechazado")return pinta("No compraremos el material","Hemos avisado "+(d.tecnico?"a "+d.tecnico:"al técnico")+".",["No se te cobrará. Al terminar la visita pagarás solo el tiempo de trabajo.","¿Has cambiado de idea? Responde a nuestro correo."]);
+    if(d.estado==="banco"&&/^https:\/\/checkout\.stripe\.com\//.test(d.pago_url||"")){var a=e("a","enl pri","Confirmar con mi banco");a.href=d.pago_url;return pinta("Tu banco necesita que lo confirmes","Has aprobado el material. Falta un paso.",["Confirma la reserva de "+eur(d.total_cents)+" en la página segura de Stripe. También puedes usar otra tarjeta.",a,e("p","peq","Hasta que lo confirmes no compraremos el material. AMJ no ve ni guarda los datos de tu tarjeta.")]);}
+    if(d.estado==="procesando"||d.estado==="banco"){pinta("Estamos reservando el importe","Has aprobado el material.",[espera<20?"Suele tardar unos segundos. Esta página se actualiza sola.":"Está tardando más de lo normal. Ya tenemos tu respuesta: puedes cerrar esta página y te escribiremos por correo."]);if(espera++<20)setTimeout(function(){pedir("ver");},4000);return;}
+    pinta("Esta solicitud ya está cerrada","",["El trabajo ha terminado o el material ha cambiado, así que ya no hace falta tu respuesta. Con este enlace no se cobra nada.","Si crees que es un error, responde a nuestro correo."]);
+  }
+  function malo(){pinta("Este enlace no es válido","",["Abre el enlace completo desde nuestro correo. Si sigue sin funcionar, responde a ese correo y te ayudamos."]);}
+  function fallo(op){var m="No hemos podido conectar. Comprueba tu conexión e inténtalo de nuevo.";if(op!=="ver"&&d)return pedir("ver",null,null,m);pinta("No hemos podido abrir tu solicitud","",[m,botones(boton("Reintentar",function(){pedir("ver",this,"Abriendo…");},true))]);}
+  function pedir(op,b,texto,aviso){
+    if(b){[].forEach.call(v.querySelectorAll("button"),function(x){x.disabled=true;});b.textContent=texto;}
+    fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:op,token:t}),cache:"no-store",referrerPolicy:"no-referrer"})
+      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+      .then(function(x){if(x.s===410)return malo();if(x.s!==200)throw 0;d=x.j;if(aviso&&d.estado==="pendiente")return ver(aviso);estado();}).catch(function(){fallo(op);});
+  }
+  if(!t)return malo();
+  pinta("Abriendo tu solicitud…","",[]);pedir("ver");
+})();
+</script></body></html>
