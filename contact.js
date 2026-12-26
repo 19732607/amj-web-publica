@@ -1,8 +1,4 @@
 (() => {
-  if (new URLSearchParams(window.location.search).get('utm_source') === 'instagram') {
-    window.location.replace('/contratar.html' + window.location.search);
-    return;
-  }
   const pixelId = '3Ea2Mdfep8rw6jQLfJjPEC';
   let pixelLoaded = false;
   const enableMeasurement = () => {
@@ -75,13 +71,6 @@
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      if (form.querySelector('[name="customer_type"]')?.value === 'Particular') {
-        const query = new URLSearchParams();
-        try { const saved = JSON.parse(sessionStorage.getItem('amj_campaign') || '{}');
-          for (const key of ['utm_source', 'utm_campaign']) if (saved[key]) query.set(key, saved[key]); } catch {}
-        window.location.assign('/contratar.html' + (query.size ? '?' + query : ''));
-        return;
-      }
       const button = form.querySelector('.form-submit');
       const status = form.querySelector('.form-status');
       const defaultLabel = button.textContent;
